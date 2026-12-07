@@ -76,4 +76,18 @@ public class AgenceController {
     public void deleteById(@Parameter(description = "Identifiant de l'agence") @PathVariable Long id) {
         agenceService.deleteById(id);
     }
+
+    @Operation(summary = "Rechercher les agences par ville")
+    @GetMapping("/recherche/ville")
+    public List<AgenceDTO> rechercherParVille(@org.springframework.web.bind.annotation.RequestParam String ville) {
+        return agenceService.rechercherParVille(ville);
+    }
+
+    @Operation(summary = "Rechercher les agences dont le nom se termine par un texte")
+    @GetMapping("/recherche/nom-se-termine-par")
+    public List<AgenceDTO> rechercherParNomSeTerminantPar(
+            @org.springframework.web.bind.annotation.RequestParam String suffixe) {
+        return agenceService.rechercherParNomSeTerminantPar(suffixe);
+    }
+
 }

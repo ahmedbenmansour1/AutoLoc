@@ -10,4 +10,6 @@ public interface IAgenceService {
     List<AgenceDTO> findAll();
     AgenceDTO update(Long id, AgenceDTO agenceDTO);
     void deleteById(Long id);
+    List<AgenceDTO> rechercherParVille(String ville);
+    List<AgenceDTO> rechercherParNomSeTerminantPar(String suffixe);
 }

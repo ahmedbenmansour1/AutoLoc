@@ -29,10 +29,10 @@ public class ContratServiceImpl implements IContratService {
         if (contratDTO.getIdContrat() != null) {
             throw new IllegalArgumentException("Un nouveau contrat ne doit pas avoir d'identifiant");
         }
-        verifier(contratDTO);
         Contrat contrat = contratMapper.toEntity(contratDTO);
         if (contratDTO.getReservationId() != null) {
-            reservationRepository.findById(contratDTO.getReservationId()).ifPresent(contrat::setReservation);
+            contrat.setReservation(reservationRepository.findById(contratDTO.getReservationId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Reservation", contratDTO.getReservationId())));
         }
         Contrat saved = contratRepository.save(contrat);
         return contratMapper.toDto(saved);
@@ -54,12 +54,12 @@ public class ContratServiceImpl implements IContratService {
     public ContratDTO update(Long id, ContratDTO contratDTO) {
         Contrat existant = contratRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat", id));
-        verifier(contratDTO);
         existant.setDateSignature(contratDTO.getDateSignature());
         existant.setMontantTotal(contratDTO.getMontantTotal());
         existant.setValide(contratDTO.isValide());
         if (contratDTO.getReservationId() != null) {
-            reservationRepository.findById(contratDTO.getReservationId()).ifPresent(existant::setReservation);
+            existant.setReservation(reservationRepository.findById(contratDTO.getReservationId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Reservation", contratDTO.getReservationId())));
         }
         return contratMapper.toDto(contratRepository.save(existant));
     }
@@ -129,10 +129,5 @@ public class ContratServiceImpl implements IContratService {
     // Méthodes utilitaires privées
     // =========================================================================
 
-    private void verifier(ContratDTO contratDTO) {
-        if (contratDTO.getMontantTotal() != null && contratDTO.getMontantTotal().signum() < 0) {
-            throw new IllegalArgumentException("Le montant total ne peut pas être négatif");
-        }
-    }
 }
 

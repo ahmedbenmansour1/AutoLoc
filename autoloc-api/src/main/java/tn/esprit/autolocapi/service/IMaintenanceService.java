@@ -10,4 +10,5 @@ public interface IMaintenanceService {
     List<MaintenanceDTO> findAll();
     MaintenanceDTO update(Long id, MaintenanceDTO maintenanceDTO);
     void deleteById(Long id);
+    List<MaintenanceDTO> rechercherDateFinEntre(java.time.LocalDate debut, java.time.LocalDate fin);
 }

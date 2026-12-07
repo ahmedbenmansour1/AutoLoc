@@ -22,7 +22,6 @@ public class ClientServiceImpl implements IClientService {
         if (clientDTO.getIdClient() != null) {
             throw new IllegalArgumentException("Un nouveau client ne doit pas avoir d'identifiant");
         }
-        verifier(clientDTO);
         Client client = clientMapper.toEntity(clientDTO);
         Client saved = clientRepository.save(client);
         return clientMapper.toDto(saved);
@@ -44,7 +43,6 @@ public class ClientServiceImpl implements IClientService {
     public ClientDTO update(Long id, ClientDTO clientDTO) {
         Client existant = clientRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", id));
-        verifier(clientDTO);
         existant.setNom(clientDTO.getNom());
         existant.setPrenom(clientDTO.getPrenom());
         existant.setEmail(clientDTO.getEmail());
@@ -62,12 +60,4 @@ public class ClientServiceImpl implements IClientService {
         clientRepository.deleteById(id);
     }
 
-    private void verifier(ClientDTO clientDTO) {
-        if (clientDTO.getNom() == null || clientDTO.getNom().isBlank()) {
-            throw new IllegalArgumentException("Le nom du client est obligatoire");
-        }
-        if (clientDTO.getEmail() == null || clientDTO.getEmail().isBlank()) {
-            throw new IllegalArgumentException("L'e-mail du client est obligatoire");
-        }
-    }
 }

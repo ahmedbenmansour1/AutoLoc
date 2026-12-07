@@ -21,9 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autolocapi.dto.ReservationDTO;
 import tn.esprit.autolocapi.dto.ReservationResponseDTO;
 import tn.esprit.autolocapi.dto.ReservationWithContratRequestDTO;
+import tn.esprit.autolocapi.domain.StatutReservation;
 import tn.esprit.autolocapi.service.IReservationService;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/reservations")
@@ -108,6 +110,37 @@ public class ReservationController {
     public ReservationResponseDTO creerReservationEtContratAssocie(
             @Parameter(description = "Données de la réservation et du contrat") @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
         return reservationService.creerReservationEtContratAssocie(requestDTO);
+    }
+
+    @Operation(summary = "Rechercher les réservations dont le début est après une date")
+    @GetMapping("/recherche/date-debut-apres")
+    public List<ReservationDTO> rechercherParDateDebutApres(@RequestParam LocalDate date) {
+        return reservationService.rechercherParDateDebutApres(date);
+    }
+
+    @Operation(summary = "Rechercher les réservations dont la fin précède une date")
+    @GetMapping("/recherche/date-fin-avant")
+    public List<ReservationDTO> rechercherParDateFinAvant(@RequestParam LocalDate date) {
+        return reservationService.rechercherParDateFinAvant(date);
+    }
+
+
+    @Operation(summary = "Lister les réservations d'un client (JPQL)")
+    @GetMapping("/client/{clientId}")
+    public List<ReservationDTO> getReservationsByClient(@PathVariable Long clientId) {
+        return reservationService.getReservationsByClient(clientId);
+    }
+
+    @Operation(summary = "Compter les réservations d'un client (JPQL)")
+    @GetMapping("/client/{clientId}/count")
+    public long countReservationsByClient(@PathVariable Long clientId) {
+        return reservationService.countReservationsByClient(clientId);
+    }
+
+    @Operation(summary = "Compter les réservations par client (JPQL GROUP BY)")
+    @GetMapping("/statistiques/par-client")
+    public List<Object[]> countReservationsParClient() {
+        return reservationService.countReservationsByClient();
     }
 }
 

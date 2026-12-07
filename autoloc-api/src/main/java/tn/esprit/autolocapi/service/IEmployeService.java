@@ -10,4 +10,6 @@ public interface IEmployeService {
     List<EmployeDTO> findAll();
     EmployeDTO update(Long id, EmployeDTO employeDTO);
     void deleteById(Long id);
+    EmployeDTO affecterEmployeAAgence(Long employeId, Long agenceId);
+    EmployeDTO desaffecterEmployeAgence(Long employeId);
 }

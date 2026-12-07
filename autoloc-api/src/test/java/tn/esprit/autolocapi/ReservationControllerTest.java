@@ -11,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import tn.esprit.autolocapi.domain.StatutReservation;
 import tn.esprit.autolocapi.dto.ReservationDTO;
+import tn.esprit.autolocapi.dto.ReservationWithContratRequestDTO;
 
 import java.time.LocalDate;
 
@@ -42,5 +43,23 @@ class ReservationControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message", containsString("La date de fin est antérieure à la date de début")));
+    }
+
+    @Test
+    @DisplayName("POST /reservations/avec-contrat - véhicule et client obligatoires")
+    void createReservationWithContrat_missingIds_shouldReturnValidationErrors() throws Exception {
+        ReservationWithContratRequestDTO dto = ReservationWithContratRequestDTO.builder()
+                .dateDebut(LocalDate.of(2026, 6, 10))
+                .dateFin(LocalDate.of(2026, 6, 12))
+                .statut(StatutReservation.EN_ATTENTE)
+                .dateSignature(LocalDate.of(2026, 6, 10))
+                .build();
+
+        mockMvc.perform(post("/reservations/avec-contrat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors.vehiculeId").exists())
+                .andExpect(jsonPath("$.validationErrors.clientId").exists());
     }
 }

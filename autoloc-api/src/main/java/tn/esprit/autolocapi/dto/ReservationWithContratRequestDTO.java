@@ -34,9 +34,11 @@ public class ReservationWithContratRequestDTO {
     private StatutReservation statut;
 
     @Schema(description = "Identifiant du véhicule à réserver", example = "1")
+    @NotNull(message = "Le véhicule est obligatoire")
     private Long vehiculeId;
 
     @Schema(description = "Identifiant du client effectuant la réservation", example = "1")
+    @NotNull(message = "Le client est obligatoire")
     private Long clientId;
 
     // ---- Données du contrat associé ----

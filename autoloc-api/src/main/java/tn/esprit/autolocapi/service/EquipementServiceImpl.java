@@ -22,7 +22,6 @@ public class EquipementServiceImpl implements IEquipementService {
         if (equipementDTO.getIdEquipement() != null) {
             throw new IllegalArgumentException("Un nouvel équipement ne doit pas avoir d'identifiant");
         }
-        verifier(equipementDTO);
         Equipement equipement = equipementMapper.toEntity(equipementDTO);
         Equipement saved = equipementRepository.save(equipement);
         return equipementMapper.toDto(saved);
@@ -44,7 +43,6 @@ public class EquipementServiceImpl implements IEquipementService {
     public EquipementDTO update(Long id, EquipementDTO equipementDTO) {
         Equipement existant = equipementRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Equipement", id));
-        verifier(equipementDTO);
         existant.setLibelle(equipementDTO.getLibelle());
         return equipementMapper.toDto(equipementRepository.save(existant));
     }
@@ -57,9 +55,4 @@ public class EquipementServiceImpl implements IEquipementService {
         equipementRepository.deleteById(id);
     }
 
-    private void verifier(EquipementDTO equipementDTO) {
-        if (equipementDTO.getLibelle() == null || equipementDTO.getLibelle().isBlank()) {
-            throw new IllegalArgumentException("Le libellé de l'équipement est obligatoire");
-        }
-    }
 }

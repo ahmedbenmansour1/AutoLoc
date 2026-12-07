@@ -20,4 +20,9 @@ public interface IReservationService {
 
     /** Crée une réservation et son contrat associé en une seule opération atomique */
     ReservationResponseDTO creerReservationEtContratAssocie(ReservationWithContratRequestDTO requestDTO);
+    List<ReservationDTO> rechercherParDateDebutApres(java.time.LocalDate date);
+    List<ReservationDTO> rechercherParDateFinAvant(java.time.LocalDate date);
+    List<ReservationDTO> getReservationsByClient(Long clientId);
+    long countReservationsByClient(Long clientId);
+    List<Object[]> countReservationsByClient();
 }

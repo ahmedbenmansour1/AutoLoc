@@ -22,7 +22,6 @@ public class AgenceServiceImpl implements IAgenceService {
         if (agenceDTO.getIdAgence() != null) {
             throw new IllegalArgumentException("Une nouvelle agence ne doit pas avoir d'identifiant");
         }
-        verifier(agenceDTO);
         Agence agence = agenceMapper.toEntity(agenceDTO);
         Agence saved = agenceRepository.save(agence);
         return agenceMapper.toDto(saved);
@@ -41,10 +40,19 @@ public class AgenceServiceImpl implements IAgenceService {
     }
 
     @Override
+    public List<AgenceDTO> rechercherParVille(String ville) {
+        return agenceMapper.toDtoList(agenceRepository.findByVilleIgnoreCase(ville));
+    }
+
+    @Override
+    public List<AgenceDTO> rechercherParNomSeTerminantPar(String suffixe) {
+        return agenceMapper.toDtoList(agenceRepository.findByNomEndingWithIgnoreCase(suffixe));
+    }
+
+    @Override
     public AgenceDTO update(Long id, AgenceDTO agenceDTO) {
         Agence existant = agenceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Agence", id));
-        verifier(agenceDTO);
         existant.setNom(agenceDTO.getNom());
         existant.setVille(agenceDTO.getVille());
         existant.setAdresse(agenceDTO.getAdresse());
@@ -60,9 +68,4 @@ public class AgenceServiceImpl implements IAgenceService {
         agenceRepository.deleteById(id);
     }
 
-    private void verifier(AgenceDTO agenceDTO) {
-        if (agenceDTO.getNom() == null || agenceDTO.getNom().isBlank()) {
-            throw new IllegalArgumentException("Le nom de l'agence est obligatoire");
-        }
-    }
 }

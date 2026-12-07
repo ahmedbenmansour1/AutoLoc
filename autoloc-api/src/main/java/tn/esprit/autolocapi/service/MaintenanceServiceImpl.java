@@ -27,7 +27,8 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         verifier(maintenanceDTO);
         Maintenance maintenance = maintenanceMapper.toEntity(maintenanceDTO);
         if (maintenanceDTO.getVehiculeId() != null) {
-            vehiculeRepository.findById(maintenanceDTO.getVehiculeId()).ifPresent(maintenance::setVehicule);
+            maintenance.setVehicule(vehiculeRepository.findById(maintenanceDTO.getVehiculeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Vehicule", maintenanceDTO.getVehiculeId())));
         }
         Maintenance saved = maintenanceRepository.save(maintenance);
         return maintenanceMapper.toDto(saved);
@@ -46,6 +47,11 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     }
 
     @Override
+    public List<MaintenanceDTO> rechercherDateFinEntre(java.time.LocalDate debut, java.time.LocalDate fin) {
+        return maintenanceMapper.toDtoList(maintenanceRepository.findByDateFinBetween(debut, fin));
+    }
+
+    @Override
     public MaintenanceDTO update(Long id, MaintenanceDTO maintenanceDTO) {
         Maintenance existant = maintenanceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Maintenance", id));
@@ -54,7 +60,8 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         existant.setDateFin(maintenanceDTO.getDateFin());
         existant.setDescription(maintenanceDTO.getDescription());
         if (maintenanceDTO.getVehiculeId() != null) {
-            vehiculeRepository.findById(maintenanceDTO.getVehiculeId()).ifPresent(existant::setVehicule);
+            existant.setVehicule(vehiculeRepository.findById(maintenanceDTO.getVehiculeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Vehicule", maintenanceDTO.getVehiculeId())));
         }
         return maintenanceMapper.toDto(maintenanceRepository.save(existant));
     }

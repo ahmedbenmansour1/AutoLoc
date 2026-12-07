@@ -24,10 +24,10 @@ public class EmployeServiceImpl implements IEmployeService {
         if (employeDTO.getIdEmploye() != null) {
             throw new IllegalArgumentException("Un nouvel employé ne doit pas avoir d'identifiant");
         }
-        verifier(employeDTO);
         Employe employe = employeMapper.toEntity(employeDTO);
         if (employeDTO.getAgenceId() != null) {
-            agenceRepository.findById(employeDTO.getAgenceId()).ifPresent(employe::setAgence);
+            employe.setAgence(agenceRepository.findById(employeDTO.getAgenceId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Agence", employeDTO.getAgenceId())));
         }
         Employe saved = employeRepository.save(employe);
         return employeMapper.toDto(saved);
@@ -49,12 +49,12 @@ public class EmployeServiceImpl implements IEmployeService {
     public EmployeDTO update(Long id, EmployeDTO employeDTO) {
         Employe existant = employeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Employe", id));
-        verifier(employeDTO);
         existant.setNom(employeDTO.getNom());
         existant.setPrenom(employeDTO.getPrenom());
         existant.setRole(employeDTO.getRole());
         if (employeDTO.getAgenceId() != null) {
-            agenceRepository.findById(employeDTO.getAgenceId()).ifPresent(existant::setAgence);
+            existant.setAgence(agenceRepository.findById(employeDTO.getAgenceId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Agence", employeDTO.getAgenceId())));
         }
         return employeMapper.toDto(employeRepository.save(existant));
     }
@@ -67,12 +67,29 @@ public class EmployeServiceImpl implements IEmployeService {
         employeRepository.deleteById(id);
     }
 
-    private void verifier(EmployeDTO employeDTO) {
-        if (employeDTO.getNom() == null || employeDTO.getNom().isBlank()) {
-            throw new IllegalArgumentException("Le nom de l'employé est obligatoire");
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public EmployeDTO affecterEmployeAAgence(Long employeId, Long agenceId) {
+        Employe employe = employeRepository.findById(employeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employe", employeId));
+        if (employe.getAgence() != null) {
+            throw new IllegalStateException("L'employé est déjà affecté à une agence");
         }
-        if (employeDTO.getRole() == null) {
-            throw new IllegalArgumentException("Le rôle de l'employé est obligatoire");
-        }
+        employe.setAgence(agenceRepository.findById(agenceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", agenceId)));
+        return employeMapper.toDto(employeRepository.save(employe));
     }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public EmployeDTO desaffecterEmployeAgence(Long employeId) {
+        Employe employe = employeRepository.findById(employeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employe", employeId));
+        if (employe.getAgence() == null) {
+            throw new IllegalStateException("L'employé n'est affecté à aucune agence");
+        }
+        employe.setAgence(null);
+        return employeMapper.toDto(employeRepository.save(employe));
+    }
+
 }

@@ -17,10 +17,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 import tn.esprit.autolocapi.dto.MaintenanceDTO;
 import tn.esprit.autolocapi.service.IMaintenanceService;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/maintenances")
@@ -75,5 +77,11 @@ public class MaintenanceController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant de la maintenance") @PathVariable Long id) {
         maintenanceService.deleteById(id);
+    }
+
+    @Operation(summary = "Rechercher les maintenances dont la fin se trouve entre deux dates")
+    @GetMapping("/recherche/date-fin-entre")
+    public List<MaintenanceDTO> rechercherDateFinEntre(@RequestParam LocalDate debut, @RequestParam LocalDate fin) {
+        return maintenanceService.rechercherDateFinEntre(debut, fin);
     }
 }

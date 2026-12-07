@@ -39,10 +39,12 @@ public class ReservationServiceImpl implements IReservationService {
         verifier(reservationDTO);
         Reservation reservation = reservationMapper.toEntity(reservationDTO);
         if (reservationDTO.getVehiculeId() != null) {
-            vehiculeRepository.findById(reservationDTO.getVehiculeId()).ifPresent(reservation::setVehicule);
+            reservation.setVehicule(vehiculeRepository.findById(reservationDTO.getVehiculeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Vehicule", reservationDTO.getVehiculeId())));
         }
         if (reservationDTO.getClientId() != null) {
-            clientRepository.findById(reservationDTO.getClientId()).ifPresent(reservation::setClient);
+            reservation.setClient(clientRepository.findById(reservationDTO.getClientId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Client", reservationDTO.getClientId())));
         }
         Reservation saved = reservationRepository.save(reservation);
         return reservationMapper.toDto(saved);
@@ -61,6 +63,31 @@ public class ReservationServiceImpl implements IReservationService {
     }
 
     @Override
+    public List<ReservationDTO> rechercherParDateDebutApres(java.time.LocalDate date) {
+        return reservationMapper.toDtoList(reservationRepository.findByDateDebutAfter(date));
+    }
+
+    @Override
+    public List<ReservationDTO> rechercherParDateFinAvant(java.time.LocalDate date) {
+        return reservationMapper.toDtoList(reservationRepository.findByDateFinBefore(date));
+    }
+
+    @Override
+    public List<ReservationDTO> getReservationsByClient(Long clientId) {
+        return reservationMapper.toDtoList(reservationRepository.getReservationsByClient(clientId));
+    }
+
+    @Override
+    public long countReservationsByClient(Long clientId) {
+        return reservationRepository.countReservationsByClient(clientId);
+    }
+
+    @Override
+    public List<Object[]> countReservationsByClient() {
+        return reservationRepository.countReservationsByClient();
+    }
+
+    @Override
     public ReservationDTO update(Long id, ReservationDTO reservationDTO) {
         Reservation existant = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
@@ -69,10 +96,12 @@ public class ReservationServiceImpl implements IReservationService {
         existant.setDateFin(reservationDTO.getDateFin());
         existant.setStatut(reservationDTO.getStatut());
         if (reservationDTO.getVehiculeId() != null) {
-            vehiculeRepository.findById(reservationDTO.getVehiculeId()).ifPresent(existant::setVehicule);
+            existant.setVehicule(vehiculeRepository.findById(reservationDTO.getVehiculeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Vehicule", reservationDTO.getVehiculeId())));
         }
         if (reservationDTO.getClientId() != null) {
-            clientRepository.findById(reservationDTO.getClientId()).ifPresent(existant::setClient);
+            existant.setClient(clientRepository.findById(reservationDTO.getClientId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Client", reservationDTO.getClientId())));
         }
         return reservationMapper.toDto(reservationRepository.save(existant));
     }
@@ -137,12 +166,12 @@ public class ReservationServiceImpl implements IReservationService {
         reservation.setStatut(requestDTO.getStatut() != null ? requestDTO.getStatut() : StatutReservation.EN_ATTENTE);
 
         if (requestDTO.getVehiculeId() != null) {
-            vehiculeRepository.findById(requestDTO.getVehiculeId())
-                    .ifPresent(reservation::setVehicule);
+            reservation.setVehicule(vehiculeRepository.findById(requestDTO.getVehiculeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Vehicule", requestDTO.getVehiculeId())));
         }
         if (requestDTO.getClientId() != null) {
-            clientRepository.findById(requestDTO.getClientId())
-                    .ifPresent(reservation::setClient);
+            reservation.setClient(clientRepository.findById(requestDTO.getClientId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Client", requestDTO.getClientId())));
         }
         Reservation savedReservation = reservationRepository.save(reservation);
 

@@ -19,9 +19,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autolocapi.dto.VehiculeDTO;
+import tn.esprit.autolocapi.dto.VehiculeAgenceDTO;
 import tn.esprit.autolocapi.service.IVehiculeService;
+import tn.esprit.autolocapi.domain.CategorieVehicule;
+import tn.esprit.autolocapi.domain.StatutVehicule;
 
 import java.util.List;
+import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/vehicules")
@@ -93,6 +97,125 @@ public class VehiculeController {
             @Parameter(description = "Identifiant du véhicule") @PathVariable Long idVehicule,
             @Parameter(description = "Identifiant de l'équipement") @PathVariable Long idEquipement) {
         return vehiculeService.affecterVehiculeAEquipement(idVehicule, idEquipement);
+    }
+
+    @Operation(summary = "Désaffecter un équipement d'un véhicule")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Équipement désaffecté"),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou équipement introuvable"),
+            @ApiResponse(responseCode = "409", description = "Équipement non associé au véhicule")})
+    @DeleteMapping("/{idVehicule}/equipements/{idEquipement}")
+    public VehiculeDTO desaffecterEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) {
+        return vehiculeService.desaffecterVehiculeEquipement(idVehicule, idEquipement);
+    }
+
+    @Operation(summary = "Affecter un véhicule à une agence")
+    @PutMapping("/{idVehicule}/agences/{agenceId}")
+    public VehiculeDTO affecterAgence(@PathVariable Long idVehicule, @PathVariable Long agenceId) {
+        return vehiculeService.affecterVehiculeAAgence(idVehicule, agenceId);
+    }
+
+    @Operation(summary = "Rechercher les véhicules par marque")
+    @GetMapping("/recherche/marque")
+    public List<VehiculeDTO> rechercherParMarque(@RequestParam String marque) {
+        return vehiculeService.rechercherParMarque(marque);
+    }
+
+    @Operation(summary = "Rechercher les véhicules dont la marque contient un texte")
+    @GetMapping("/recherche/marque-partielle")
+    public List<VehiculeDTO> rechercherMarqueContenant(@RequestParam String marque) {
+        return vehiculeService.rechercherMarqueContenant(marque);
+    }
+
+    @Operation(summary = "Rechercher les véhicules dont le modèle commence par un texte")
+    @GetMapping("/recherche/modele-commence-par")
+    public List<VehiculeDTO> rechercherModeleCommencantPar(@RequestParam String modele) {
+        return vehiculeService.rechercherModeleCommencantPar(modele);
+    }
+
+    @Operation(summary = "Rechercher les véhicules par catégorie")
+    @GetMapping("/recherche/categorie")
+    public List<VehiculeDTO> rechercherParCategorie(@RequestParam CategorieVehicule categorie) {
+        return vehiculeService.rechercherParCategorie(categorie);
+    }
+
+    @Operation(summary = "Rechercher les véhicules par statut")
+    @GetMapping("/recherche/statut")
+    public List<VehiculeDTO> rechercherParStatut(@RequestParam StatutVehicule statut) {
+        return vehiculeService.rechercherParStatut(statut);
+    }
+
+    @Operation(summary = "Rechercher les véhicules au-dessus d'un tarif")
+    @GetMapping("/recherche/tarif-superieur")
+    public List<VehiculeDTO> rechercherParTarifSuperieur(@RequestParam BigDecimal tarif) {
+        return vehiculeService.rechercherParTarifSuperieur(tarif);
+    }
+
+    @Operation(summary = "Rechercher les véhicules sous un tarif donné")
+    @GetMapping("/recherche/tarif-inferieur")
+    public List<VehiculeDTO> rechercherParTarifInferieur(@RequestParam BigDecimal tarif) {
+        return vehiculeService.rechercherParTarifInferieur(tarif);
+    }
+
+    @Operation(summary = "Rechercher les véhicules à partir d'un tarif donné")
+    @GetMapping("/recherche/tarif-superieur-ou-egal")
+    public List<VehiculeDTO> rechercherParTarifSuperieurOuEgal(@RequestParam BigDecimal tarif) {
+        return vehiculeService.rechercherParTarifSuperieurOuEgal(tarif);
+    }
+
+    @Operation(summary = "Rechercher les véhicules par marque et statut")
+    @GetMapping("/recherche/marque-statut")
+    public List<VehiculeDTO> rechercherParMarqueEtStatut(@RequestParam String marque,
+                                                          @RequestParam StatutVehicule statut) {
+        return vehiculeService.rechercherParMarqueEtStatut(marque, statut);
+    }
+
+    @Operation(summary = "Rechercher les véhicules de plusieurs catégories")
+    @GetMapping("/recherche/categories")
+    public List<VehiculeDTO> rechercherParCategories(@RequestParam List<CategorieVehicule> categories) {
+        return vehiculeService.rechercherParCategories(categories);
+    }
+
+    @Operation(summary = "Rechercher par marque et tarif maximal")
+    @GetMapping("/recherche/marque-tarif-inferieur")
+    public List<VehiculeDTO> rechercherParMarqueEtTarifInferieur(@RequestParam String marque,
+                                                                  @RequestParam BigDecimal tarif) {
+        return vehiculeService.rechercherParMarqueEtTarifInferieur(marque, tarif);
+    }
+
+    @Operation(summary = "Lister les véhicules disponibles par tarif croissant")
+    @GetMapping("/recherche/disponibles-tarif-croissant")
+    public List<VehiculeDTO> rechercherDisponiblesParTarifCroissant() {
+        return vehiculeService.rechercherDisponiblesParTarifCroissant();
+    }
+
+    @Operation(summary = "Lister tous les véhicules par tarif décroissant")
+    @GetMapping("/recherche/tarif-decroissant")
+    public List<VehiculeDTO> rechercherParTarifDecroissant() {
+        return vehiculeService.rechercherParTarifDecroissant();
+    }
+
+    @Operation(summary = "Lister les véhicules d'une agence (JPQL)")
+    @GetMapping("/agence/{agenceId}")
+    public List<VehiculeDTO> getVehiculesByAgence(@PathVariable Long agenceId) {
+        return vehiculeService.getVehiculesByAgence(agenceId);
+    }
+
+    @Operation(summary = "Lister les informations utiles des véhicules d'une agence (projection JPQL)")
+    @GetMapping("/agence/{agenceId}/details")
+    public List<VehiculeAgenceDTO> getVehiculeDetailsByAgence(@PathVariable Long agenceId) {
+        return vehiculeService.getVehiculeDetailsByAgence(agenceId);
+    }
+
+    @Operation(summary = "Compter les véhicules d'une agence (JPQL)")
+    @GetMapping("/agence/{agenceId}/count")
+    public long countVehiculesByAgence(@PathVariable Long agenceId) {
+        return vehiculeService.countVehiculesByAgence(agenceId);
+    }
+
+    @Operation(summary = "Compter les véhicules par agence (JPQL GROUP BY)")
+    @GetMapping("/statistiques/par-agence")
+    public List<Object[]> countVehiculesParAgence() {
+        return vehiculeService.countVehiculesByAgence();
     }
 
     @Operation(summary = "Affecter une maintenance à un véhicule",
